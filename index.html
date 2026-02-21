@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>يومي في رمضان — جدول تفاعلي</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --card:#111a33;
+      --card2:#0f1730;
+      --text:#e9ecff;
+      --muted:#aab3e6;
+      --border:#23305c;
+      --accent:#5ee1c7;
+      --accent2:#ffbf66;
+      --danger:#ff6b6b;
+      --radius:14px;
+    }
+    body.light-mode{
+      --bg:#f4f7ff;
+      --card:#ffffff;
+      --card2:#eef2ff;
+      --text:#1b2440;
+      --muted:#51608f;
+      --border:#cfd8f6;
+      --accent:#0ea5a4;
+      --accent2:#ef9b21;
+      --danger:#dc4f4f;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, "Segoe UI", "Noto Kufi Arabic", "Noto Sans Arabic", Tahoma, Arial, sans-serif;
+      background: radial-gradient(1200px 600px at 20% 10%, #1a2a66 0%, var(--bg) 60%) fixed;
+      color:var(--text);
+    }
+    body.light-mode{
+      background: radial-gradient(1200px 600px at 20% 10%, #dce6ff 0%, var(--bg) 60%) fixed;
+    }
+    header{
+      padding:22px 18px 10px;
+      max-width:1400px;
+      margin:0 auto;
+    }
+    .topbar{
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+      justify-content:space-between;
+      flex-wrap:wrap;
+    }
+    h1{
+      margin:0;
+      font-size:clamp(18px, 2.4vw, 28px);
+      letter-spacing:.2px;
+      line-height:1.25;
+    }
+    .sub{
+      margin-top:6px;
+      color:var(--muted);
+      font-size:14px;
+    }
+    .pillrow{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:flex-start;
+      margin-top:14px;
+    }
+    .pill{
+      background:rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.10);
+      padding:10px 12px;
+      border-radius:999px;
+      display:flex;
+      gap:10px;
+      align-items:center;
+      min-height:40px;
+    }
+    body.light-mode .pill{
+      background:#f7f9ff;
+      border-color:var(--border);
+    }
+    .pill label{color:var(--muted); font-size:12px}
+    .pill input, .pill select{
+      background:transparent;
+      color:var(--text);
+      border:0;
+      outline:none;
+      font-size:13px;
+      min-width:90px;
+    }
+    .btnrow{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+      align-items:center;
+    }
+    button{
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(255,255,255,.07);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:12px;
+      cursor:pointer;
+      font-weight:600;
+    }
+    body.light-mode button{
+      border-color:var(--border);
+      background:#ffffff;
+      color:var(--text);
+    }
+    button:hover{background:rgba(255,255,255,.10)}
+    body.light-mode button:hover{background:#f3f6ff}
+    button.primary{
+      border-color:rgba(94,225,199,.45);
+      background:rgba(94,225,199,.12);
+    }
+    button.danger{
+      border-color:rgba(255,107,107,.45);
+      background:rgba(255,107,107,.10);
+    }
+
+    main{
+      max-width:1400px;
+      margin:0 auto;
+      padding:0 18px 28px;
+    }
+    .cards{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:12px;
+      margin:14px 0 10px;
+    }
+    @media(min-width:900px){
+      .cards{grid-template-columns: 1.2fr .8fr;}
+    }
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:var(--radius);
+      padding:14px;
+      box-shadow: 0 10px 26px rgba(0,0,0,.25);
+    }
+    body.light-mode .card{
+      background:linear-gradient(180deg, #ffffff, #f8faff);
+      border-color:var(--border);
+      box-shadow: 0 10px 26px rgba(47,72,142,.10);
+    }
+    .card h2{
+      margin:0 0 8px;
+      font-size:16px;
+    }
+    .kpi{
+      display:grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap:10px;
+    }
+    .kpi .box{
+      background:rgba(0,0,0,.20);
+      border:1px solid rgba(255,255,255,.10);
+      padding:10px;
+      border-radius:12px;
+      min-height:60px;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    body.light-mode .kpi .box{
+      background:#f7f9ff;
+      border-color:var(--border);
+    }
+    .kpi .label{color:var(--muted); font-size:12px}
+    .kpi .value{font-size:18px; font-weight:800}
+    .bar{
+      height:10px;
+      width:100%;
+      background:rgba(255,255,255,.09);
+      border-radius:999px;
+      overflow:hidden;
+      border:1px solid rgba(255,255,255,.08);
+    }
+    body.light-mode .bar{
+      background:#e9efff;
+      border-color:#dbe5ff;
+    }
+    .bar > div{
+      height:100%;
+      width:0%;
+      background:linear-gradient(90deg, var(--accent), #8aa6ff);
+    }
+    .hint{
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.6;
+      margin-top:10px;
+    }
+
+    .tablewrap{
+      margin-top:14px;
+      background:rgba(0,0,0,.18);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:var(--radius);
+      overflow:auto;
+    }
+    body.light-mode .tablewrap{
+      background:#ffffff;
+      border-color:var(--border);
+    }
+    table{
+      border-collapse:separate;
+      border-spacing:0;
+      width:max(1100px, 100%);
+      color:var(--text);
+    }
+    thead th{
+      position:sticky;
+      top:0;
+      z-index:2;
+      border-bottom:1px solid rgba(255,255,255,.10);
+      font-size:12px;
+      text-align:center;
+      padding:10px 8px;
+      white-space:nowrap;
+    }
+    thead .group{
+      font-size:13px;
+      font-weight:900;
+      color:#081026;
+      border-bottom:0;
+    }
+    thead .g-salah{background:linear-gradient(90deg,#0ea5ff,#2563eb);}
+    thead .g-adhkar{background:linear-gradient(90deg,#ff6a3d,#ff3d81);}
+    thead .g-quran{background:linear-gradient(90deg,#2dd4bf,#22c55e);}
+    thead .g-amaal{background:linear-gradient(90deg,#fbbf24,#f97316);}
+    thead .subhead{background:rgba(255,255,255,.05); color:var(--muted); font-weight:700;}
+    body.light-mode thead .subhead{background:#f3f6ff;}
+    tbody td{
+      border-bottom:1px solid rgba(255,255,255,.06);
+      padding:8px 8px;
+      text-align:center;
+      vertical-align:middle;
+    }
+    body.light-mode tbody td{border-bottom-color:#e2e9ff;}
+    tbody tr:hover td{background:rgba(255,255,255,.03);}
+    body.light-mode tbody tr:hover td{background:#f8faff;}
+    tbody td.day{
+      text-align:right;
+      font-weight:800;
+      color:#eaf0ff;
+      position:sticky;
+      right:0;
+      background:#0a1022;
+      border-left:1px solid rgba(255,255,255,.08);
+      z-index:1;
+      min-width:110px;
+    }
+    body.light-mode tbody td.day{
+      color:#1b2440;
+      background:#ffffff;
+      border-left-color:var(--border);
+    }
+    input[type="checkbox"]{
+      width:18px; height:18px;
+      accent-color: var(--accent);
+      cursor:pointer;
+    }
+    input[type="number"], input[type="text"]{
+      width:78px;
+      padding:7px 8px;
+      background:rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:10px;
+      color:var(--text);
+      outline:none;
+      text-align:center;
+    }
+    body.light-mode input[type="number"], body.light-mode input[type="text"]{
+      background:#ffffff;
+      border-color:var(--border);
+      color:var(--text);
+    }
+    input[type="number"]{width:80px}
+    .small{width:64px}
+    .note{
+      width:160px;
+      text-align:right;
+    }
+    .sectiontag{
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      font-weight:800;
+      font-size:12px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.06);
+      color:var(--muted);
+    }
+    body.light-mode .sectiontag{
+      border-color:var(--border);
+      background:#f7f9ff;
+    }
+    .legend{
+      display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;
+    }
+    footer{
+      max-width:1400px;
+      margin:0 auto;
+      padding:10px 18px 24px;
+      color:var(--muted);
+      font-size:12px;
+    }
+    .toast{
+      position:fixed;
+      left:14px;
+      bottom:14px;
+      background:rgba(0,0,0,.72);
+      color:var(--text);
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:12px;
+      padding:10px 12px;
+      min-width:200px;
+      display:none;
+      box-shadow:0 12px 26px rgba(0,0,0,.35);
+      z-index:999;
+    }
+    body.light-mode .toast{
+      background:#ffffff;
+      color:var(--text);
+      border-color:var(--border);
+      box-shadow:0 12px 26px rgba(47,72,142,.16);
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <div>
+      <h1>يومي في رمضان — جدول تفاعلي</h1>
+      <div class="sub">نسخة HTML تفاعلية (حفظ تلقائي على جهازك + إحصائيات + تصدير/استيراد).</div>
+    </div>
+    <div class="btnrow">
+      <button id="modeToggleBtn">الوضع الأبيض</button>
+      <button class="primary" id="exportBtn">تصدير البيانات (JSON)</button>
+      <button id="importBtn">استيراد بيانات</button>
+      <button id="printBtn">طباعة</button>
+      <button class="danger" id="resetBtn">مسح الكل</button>
+      <input type="file" id="importFile" accept="application/json" hidden />
+    </div>
+  </div>
+
+  <div class="pillrow">
+    <div class="pill">
+      <label>العنوان</label>
+      <input id="titleInput" type="text" value="يومي في رمضان (1446 هـ - 2025 م)" />
+    </div>
+    <div class="pill">
+      <label>عدد الأيام</label>
+      <select id="daysSelect">
+        <option value="29">29</option>
+        <option value="30" selected>30</option>
+      </select>
+    </div>
+    <div class="pill">
+      <label>ملاحظة عامة</label>
+      <input id="globalNote" type="text" placeholder="مثال: هدف ختمة، ورد ثابت..." />
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="cards">
+    <div class="card">
+      <h2>التقدم</h2>
+      <div class="kpi">
+        <div class="box">
+          <div class="label">نسبة الإنجاز الكلية</div>
+          <div class="value"><span id="overallPct">0</span>%</div>
+          <div class="bar"><div id="overallBar"></div></div>
+        </div>
+        <div class="box">
+          <div class="label">إجمالي العناصر المُعلَّمة</div>
+          <div class="value"><span id="checkedCount">0</span> / <span id="totalCount">0</span></div>
+          <div class="hint">يُحسب على عناصر ✓ فقط (بدون حقول الأرقام/النص).</div>
+        </div>
+      </div>
+      <div class="legend">
+        <span class="sectiontag">الصلاة: <b id="pctSalah">0%</b></span>
+        <span class="sectiontag">الأذكار: <b id="pctAdhkar">0%</b></span>
+        <span class="sectiontag">القرآن: <b id="pctQuran">0%</b></span>
+        <span class="sectiontag">أعمال صالحة: <b id="pctAmaal">0%</b></span>
+      </div>
+      <div class="hint">
+        ✅ الحفظ تلقائيًا في متصفحك (localStorage). يمكنك التصدير كـ JSON للاحتفاظ بنسخة أو نقلها لجهاز آخر.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>نصائح سريعة</h2>
+      <div class="hint">
+        • اجعل “ورد تلاوة” و“ورد تدبر” أرقامًا (مثل: صفحات/أجزاء/دقائق).<br/>
+        • استخدم “ملاحظات اليوم” لتوثيق سبب الانقطاع أو أهداف اليوم.<br/>
+        • إذا رغبت أن يكون مطابقًا 100% لتصميم الـ PDF (مربعات بنفس أماكن الدوائر)، أخبرني وسأعمل نسخة بخلفية الصورة مع طبقات تفاعلية.
+      </div>
+    </div>
+  </div>
+
+  <div class="tablewrap">
+    <table id="ramadanTable" aria-label="جدول رمضان التفاعلي">
+      <thead>
+        <tr>
+          <th rowspan="2" class="subhead">اليوم</th>
+          <th colspan="10" class="group g-salah">الصلاة</th>
+          <th colspan="5" class="group g-adhkar">الأذكار</th>
+          <th colspan="2" class="group g-quran">قرآن</th>
+          <th colspan="5" class="group g-amaal">أعمال صالحة</th>
+          <th rowspan="2" class="subhead">ملاحظات اليوم</th>
+        </tr>
+        <tr>
+          <!-- Salah -->
+          <th class="subhead">فجر</th>
+          <th class="subhead">ظهر</th>
+          <th class="subhead">عصر</th>
+          <th class="subhead">مغرب</th>
+          <th class="subhead">عشاء</th>
+          <th class="subhead">سنة الوضوء</th>
+          <th class="subhead">الضحى</th>
+          <th class="subhead">السنن الرواتب</th>
+          <th class="subhead">قيام الليل</th>
+          <th class="subhead">الوتر</th>
+          <!-- Adhkar -->
+          <th class="subhead">اليومية</th>
+          <th class="subhead">الصلاة على النبي</th>
+          <th class="subhead">الاستغفار</th>
+          <th class="subhead">المساء</th>
+          <th class="subhead">الصباح</th>
+          <!-- Quran -->
+          <th class="subhead">ورد تلاوة</th>
+          <th class="subhead">ورد تدبر</th>
+          <!-- Amaal -->
+          <th class="subhead">إطعام</th>
+          <th class="subhead">إدخال سرور</th>
+          <th class="subhead">صلة رحم</th>
+          <th class="subhead">بر الوالدين</th>
+          <th class="subhead">صدقة</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</main>
+
+<footer>
+  <div>© ملف محلي — لا يتم رفع البيانات لأي مكان. إذا فتحت الملف على متصفح آخر/جهاز آخر، استخدم “تصدير/استيراد”.</div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const STORAGE_KEY = "ramadan_interactive_v1";
+  const THEME_KEY = "ramadan_theme_v1";
+
+  const fields = {
+    // Salah (checkboxes)
+    salah: ["fajr","dhuhr","asr","maghrib","isha","wudu_sunnah","duha","rawatib","qiyam","witr"],
+    // Adhkar (checkboxes)
+    adhkar: ["daily","salat_ala_nabi","istighfar","evening","morning"],
+    // Quran (numbers)
+    quran: ["tilawa","tadabbur"],
+    // Amaal (checkboxes)
+    amaal: ["it_aam","idkhal_surur","silat_rahim","bir_walidayn","sadaqa"],
+    // Note
+    note: ["note"]
+  };
+
+  const titleInput = document.getElementById("titleInput");
+  const daysSelect = document.getElementById("daysSelect");
+  const globalNote = document.getElementById("globalNote");
+
+  const tbody = document.getElementById("tbody");
+
+  const overallPct = document.getElementById("overallPct");
+  const overallBar = document.getElementById("overallBar");
+  const checkedCount = document.getElementById("checkedCount");
+  const totalCount = document.getElementById("totalCount");
+
+  const pctSalah = document.getElementById("pctSalah");
+  const pctAdhkar = document.getElementById("pctAdhkar");
+  const pctQuran  = document.getElementById("pctQuran");
+  const pctAmaal  = document.getElementById("pctAmaal");
+
+  const exportBtn = document.getElementById("exportBtn");
+  const importBtn = document.getElementById("importBtn");
+  const importFile = document.getElementById("importFile");
+  const printBtn = document.getElementById("printBtn");
+  const resetBtn = document.getElementById("resetBtn");
+  const modeToggleBtn = document.getElementById("modeToggleBtn");
+
+  const toast = document.getElementById("toast");
+
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.style.display = "block";
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(()=> toast.style.display="none", 1800);
+  }
+
+  function applyTheme(theme){
+    const isLight = theme === "light";
+    document.body.classList.toggle("light-mode", isLight);
+    modeToggleBtn.textContent = isLight ? "الوضع الداكن" : "الوضع الأبيض";
+  }
+
+  function blankDay(){
+    const obj = {};
+    [...fields.salah, ...fields.adhkar, ...fields.amaal].forEach(k => obj[k] = false);
+    fields.quran.forEach(k => obj[k] = "");
+    obj.note = "";
+    return obj;
+  }
+
+  function defaultState(days){
+    return {
+      meta: {
+        title: "يومي في رمضان (1446 هـ - 2025 م)",
+        days: days,
+        globalNote: ""
+      },
+      days: Array.from({length: days}, () => blankDay())
+    };
+  }
+
+  function loadState(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return defaultState(Number(daysSelect.value));
+      const st = JSON.parse(raw);
+      // basic validation
+      if(!st || !st.days || !Array.isArray(st.days)) return defaultState(Number(daysSelect.value));
+      return st;
+    }catch(e){
+      return defaultState(Number(daysSelect.value));
+    }
+  }
+
+  let state = loadState();
+
+  function saveState(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function setMetaToUI(){
+    titleInput.value = state.meta?.title ?? "يومي في رمضان (1446 هـ - 2025 م)";
+    daysSelect.value = String(state.meta?.days ?? 30);
+    globalNote.value = state.meta?.globalNote ?? "";
+    document.title = titleInput.value || "يومي في رمضان — جدول تفاعلي";
+  }
+
+  function ensureDays(n){
+    if(state.days.length === n) return;
+    if(state.days.length < n){
+      while(state.days.length < n) state.days.push(blankDay());
+    }else{
+      state.days = state.days.slice(0, n);
+    }
+    state.meta.days = n;
+  }
+
+  function makeCellCheckbox(dayIdx, key){
+    const td = document.createElement("td");
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = !!state.days[dayIdx][key];
+    cb.addEventListener("change", () => {
+      state.days[dayIdx][key] = cb.checked;
+      saveState();
+      computeKPIs();
+    });
+    td.appendChild(cb);
+    return td;
+  }
+
+  function makeCellNumber(dayIdx, key){
+    const td = document.createElement("td");
+    const inp = document.createElement("input");
+    inp.type = "number";
+    inp.inputMode = "numeric";
+    inp.min = "0";
+    inp.placeholder = "0";
+    inp.value = state.days[dayIdx][key] ?? "";
+    inp.addEventListener("input", () => {
+      state.days[dayIdx][key] = inp.value;
+      saveState();
+      computeKPIs();
+    });
+    td.appendChild(inp);
+    return td;
+  }
+
+  function makeCellNote(dayIdx){
+    const td = document.createElement("td");
+    const inp = document.createElement("input");
+    inp.type = "text";
+    inp.className = "note";
+    inp.placeholder = "ملاحظات...";
+    inp.value = state.days[dayIdx].note ?? "";
+    inp.addEventListener("input", () => {
+      state.days[dayIdx].note = inp.value;
+      saveState();
+    });
+    td.appendChild(inp);
+    return td;
+  }
+
+  function renderTable(){
+    tbody.innerHTML = "";
+    const days = state.meta.days;
+
+    for(let i=0; i<days; i++){
+      const tr = document.createElement("tr");
+
+      const dayTd = document.createElement("td");
+      dayTd.className = "day";
+      dayTd.textContent = `${i+1} رمضان`;
+      tr.appendChild(dayTd);
+
+      // Salah (10 checkboxes)
+      fields.salah.forEach(k => tr.appendChild(makeCellCheckbox(i, k)));
+
+      // Adhkar (5 checkboxes)
+      fields.adhkar.forEach(k => tr.appendChild(makeCellCheckbox(i, k)));
+
+      // Quran (2 numbers)
+      fields.quran.forEach(k => tr.appendChild(makeCellNumber(i, k)));
+
+      // Amaal (5 checkboxes)
+      fields.amaal.forEach(k => tr.appendChild(makeCellCheckbox(i, k)));
+
+      // Note
+      tr.appendChild(makeCellNote(i));
+
+      tbody.appendChild(tr);
+    }
+
+    computeKPIs();
+  }
+
+  function computeSectionPct(keys){
+    const days = state.meta.days;
+    let total = days * keys.length;
+    let checked = 0;
+    for(let i=0; i<days; i++){
+      for(const k of keys){
+        if(state.days[i][k]) checked++;
+      }
+    }
+    const pct = total ? Math.round((checked/total)*100) : 0;
+    return {checked, total, pct};
+  }
+
+  function computeKPIs(){
+    const s1 = computeSectionPct(fields.salah);
+    const s2 = computeSectionPct(fields.adhkar);
+    const s4 = computeSectionPct(fields.amaal);
+
+    // Quran: consider "filled" if value is non-empty and >0
+    const days = state.meta.days;
+    let qFilled = 0;
+    let qTotal = days * fields.quran.length;
+    for(let i=0; i<days; i++){
+      for(const k of fields.quran){
+        const v = (state.days[i][k] ?? "").toString().trim();
+        if(v !== "" && Number(v) > 0) qFilled++;
+      }
+    }
+    const qPct = qTotal ? Math.round((qFilled/qTotal)*100) : 0;
+
+    const allChecked = s1.checked + s2.checked + s4.checked;
+    const allTotal = s1.total + s2.total + s4.total;
+    const overall = allTotal ? Math.round((allChecked/allTotal)*100) : 0;
+
+    pctSalah.textContent = s1.pct + "%";
+    pctAdhkar.textContent = s2.pct + "%";
+    pctQuran.textContent = qPct + "%";
+    pctAmaal.textContent = s4.pct + "%";
+
+    checkedCount.textContent = String(allChecked);
+    totalCount.textContent = String(allTotal);
+
+    overallPct.textContent = String(overall);
+    overallBar.style.width = overall + "%";
+  }
+
+  // Meta events
+  titleInput.addEventListener("input", () => {
+    state.meta.title = titleInput.value;
+    document.title = titleInput.value || "يومي في رمضان — جدول تفاعلي";
+    saveState();
+  });
+
+  globalNote.addEventListener("input", () => {
+    state.meta.globalNote = globalNote.value;
+    saveState();
+  });
+
+  daysSelect.addEventListener("change", () => {
+    const n = Number(daysSelect.value);
+    ensureDays(n);
+    saveState();
+    renderTable();
+    showToast("تم تحديث عدد الأيام");
+  });
+
+  // Export / Import
+  exportBtn.addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], {type: "application/json"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    const safe = (state.meta.title || "ramadan").replace(/[^\u0600-\u06FF\w\s-]/g,"").trim().replace(/\s+/g,"_");
+    a.download = `${safe || "ramadan"}_data.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    showToast("تم التصدير");
+  });
+
+  importBtn.addEventListener("click", () => importFile.click());
+
+  importFile.addEventListener("change", async () => {
+    const f = importFile.files && importFile.files[0];
+    if(!f) return;
+    try{
+      const txt = await f.text();
+      const imported = JSON.parse(txt);
+      if(!imported || !imported.days || !Array.isArray(imported.days)) throw new Error("bad");
+      state = imported;
+      // normalize
+      const n = Number(state.meta?.days ?? state.days.length ?? 30);
+      state.meta = state.meta || {};
+      state.meta.days = n;
+      ensureDays(n);
+      setMetaToUI();
+      saveState();
+      renderTable();
+      showToast("تم الاستيراد");
+    }catch(e){
+      showToast("فشل الاستيراد: ملف غير صالح");
+    }finally{
+      importFile.value = "";
+    }
+  });
+
+  printBtn.addEventListener("click", () => window.print());
+
+  resetBtn.addEventListener("click", () => {
+    if(!confirm("أكيد تريد مسح كل البيانات؟")) return;
+    state = defaultState(Number(daysSelect.value));
+    setMetaToUI();
+    saveState();
+    renderTable();
+    showToast("تم المسح");
+  });
+
+  modeToggleBtn.addEventListener("click", () => {
+    const isLight = document.body.classList.contains("light-mode");
+    const next = isLight ? "dark" : "light";
+    localStorage.setItem(THEME_KEY, next);
+    applyTheme(next);
+  });
+
+  // Boot
+  // If storage had a different days count, sync select + table
+  state.meta = state.meta || {};
+  const n0 = Number(state.meta.days ?? state.days.length ?? daysSelect.value);
+  const savedTheme = localStorage.getItem(THEME_KEY) || "dark";
+  applyTheme(savedTheme);
+  ensureDays(n0);
+  setMetaToUI();
+  saveState();
+  renderTable();
+})();
+</script>
+</body>
+</html>
